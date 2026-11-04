@@ -999,6 +999,99 @@ body{
 .fc-superkey strong{color:#0e7490;}
 
 
+
+/* ================= HISTORY PAGINATION ================= */
+
+.history-pagination{
+  margin:0 0 18px;
+  padding:16px 18px;
+  border:2px solid #dbeafe;
+  border-radius:20px;
+  background:linear-gradient(135deg,#f8fbff,#eef6ff);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.history-pagination-left,
+.history-pagination-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.history-pagination label{
+  color:#172554;
+  font-size:18px;
+}
+
+.history-page-size{
+  height:48px;
+  min-width:115px;
+  border:2px solid #93c5fd;
+  border-radius:12px;
+  background:white;
+  color:#172554;
+  font-family:inherit;
+  font-size:18px;
+  font-weight:900;
+  padding:0 12px;
+  cursor:pointer;
+}
+
+.history-page-info{
+  color:#334155;
+  font-size:18px;
+}
+
+.history-page-info strong{
+  color:#1d4ed8;
+}
+
+.history-page-btn{
+  min-width:100px;
+  height:48px;
+  border:0;
+  border-radius:12px;
+  background:#1d4ed8;
+  color:white;
+  font-family:inherit;
+  font-size:17px;
+  font-weight:900;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.history-page-btn:hover:not(:disabled){
+  transform:translateY(-2px);
+  background:#1e40af;
+}
+
+.history-page-btn:disabled{
+  background:#cbd5e1;
+  color:#64748b;
+  cursor:not-allowed;
+}
+
+@media(max-width:650px){
+  .history-pagination{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .history-pagination-left,
+  .history-pagination-right{
+    justify-content:center;
+  }
+
+  .history-page-size{
+    flex:1;
+  }
+}
+
 /* ================= TABLE ================= */
 
 .history-table-wrap{
@@ -1695,7 +1788,7 @@ onchange="restoreBackup(event)"
           👤 الشريك / الجهة
         </label>
 
-        <select id="partnerFilter" onchange="renderHistory()">
+        <select id="partnerFilter" onchange="resetHistoryPagination(); renderHistory()">
 
           <option value="">
             جميع الشركاء
@@ -1712,7 +1805,7 @@ onchange="restoreBackup(event)"
           🔄 نوع الحركة
         </label>
 
-        <select id="typeFilter" onchange="renderHistory()">
+        <select id="typeFilter" onchange="resetHistoryPagination(); renderHistory()">
 
           <option value="">
             جميع الحركات
@@ -1762,7 +1855,7 @@ onchange="restoreBackup(event)"
         <input
         type="date"
         id="fromDateFilter"
-        onchange="renderHistory()"
+        onchange="resetHistoryPagination(); renderHistory()"
         >
 
       </div>
@@ -1775,7 +1868,7 @@ onchange="restoreBackup(event)"
         <input
         type="date"
         id="toDateFilter"
-        onchange="renderHistory()"
+        onchange="resetHistoryPagination(); renderHistory()"
         >
 
       </div>
@@ -1789,7 +1882,7 @@ onchange="restoreBackup(event)"
         type="text"
         id="searchHistory"
         placeholder="الاسم أو المستلم أو البيان"
-        oninput="renderHistory()"
+        oninput="resetHistoryPagination(); renderHistory()"
         >
 
       </div>
@@ -1859,6 +1952,62 @@ onchange="restoreBackup(event)"
 
   </div>
 
+
+
+
+  <div class="history-pagination">
+
+    <div class="history-pagination-left">
+
+      <label for="historyPageSize">
+        عرض السجلات:
+      </label>
+
+      <select
+      id="historyPageSize"
+      class="history-page-size"
+      onchange="changeHistoryPageSize()"
+      >
+        <option value="10">1 - 10</option>
+        <option value="100">1 - 100</option>
+        <option value="1000">1 - 1000</option>
+      </select>
+
+      <div class="history-page-info" id="historyPageInfo">
+        عرض 0 - 0 من أصل 0
+      </div>
+
+    </div>
+
+
+    <div class="history-pagination-right">
+
+      <button
+      class="history-page-btn"
+      id="historyPrevBtn"
+      onclick="changeHistoryPage(-1)"
+      >
+        السابق
+      </button>
+
+      <div class="history-page-info">
+        الصفحة
+        <strong id="historyCurrentPage">1</strong>
+        من
+        <strong id="historyTotalPages">1</strong>
+      </div>
+
+      <button
+      class="history-page-btn"
+      id="historyNextBtn"
+      onclick="changeHistoryPage(1)"
+      >
+        التالي
+      </button>
+
+    </div>
+
+  </div>
 
 
   <div class="history-table-wrap">
@@ -6147,6 +6296,75 @@ function getTypeInfo(type){
 }
 
 
+
+/* ================= HISTORY PAGINATION ================= */
+
+let historyCurrentPage = 1;
+
+let historyPageSize = 10;
+
+
+function changeHistoryPageSize(){
+
+  const select =
+  document.getElementById(
+    "historyPageSize"
+  );
+
+
+  historyPageSize =
+  Number(
+    select.value || 10
+  );
+
+
+  historyCurrentPage = 1;
+
+  renderHistory();
+
+}
+
+
+function changeHistoryPage(direction){
+
+  historyCurrentPage +=
+  Number(direction || 0);
+
+
+  if(historyCurrentPage < 1){
+
+    historyCurrentPage = 1;
+
+  }
+
+
+  renderHistory();
+
+
+  const historySection =
+  document.querySelector(
+    ".history-section"
+  );
+
+
+  if(historySection){
+
+    historySection.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  }
+
+}
+
+
+function resetHistoryPagination(){
+
+  historyCurrentPage = 1;
+
+}
+
 /* ================= RENDER HISTORY ================= */
 
 function renderHistory(){
@@ -6313,6 +6531,174 @@ function renderHistory(){
   );
 
 
+  /*
+  تقسيم سجل الحركات إلى صفحات.
+  الفلاتر والبحث تحسب أولاً، وبعدها نعرض فقط الصفحة المطلوبة.
+  PDF و Excel يبقيان على جميع النتائج المفلترة لأنهما يستخدمان
+  getFilteredHistory() مباشرة.
+  */
+
+  const pageSizeSelect =
+  document.getElementById(
+    "historyPageSize"
+  );
+
+
+  if(pageSizeSelect){
+
+    historyPageSize =
+    Number(
+      pageSizeSelect.value || historyPageSize || 10
+    );
+
+  }
+
+
+  const totalRecords =
+  filtered.length;
+
+
+  const totalPages =
+  Math.max(
+    1,
+    Math.ceil(
+      totalRecords /
+      historyPageSize
+    )
+  );
+
+
+  if(historyCurrentPage > totalPages){
+
+    historyCurrentPage =
+    totalPages;
+
+  }
+
+
+  if(historyCurrentPage < 1){
+
+    historyCurrentPage =
+    1;
+
+  }
+
+
+  const startIndex =
+  totalRecords === 0
+  ?
+  0
+  :
+  (
+    historyCurrentPage - 1
+  )
+  *
+  historyPageSize;
+
+
+  const endIndex =
+  Math.min(
+    startIndex +
+    historyPageSize,
+    totalRecords
+  );
+
+
+  const pageRecords =
+  filtered.slice(
+    startIndex,
+    endIndex
+  );
+
+
+  const pageInfo =
+  document.getElementById(
+    "historyPageInfo"
+  );
+
+
+  if(pageInfo){
+
+    pageInfo.innerText =
+    totalRecords === 0
+    ?
+    "عرض 0 - 0 من أصل 0"
+    :
+    "عرض "
+    +
+    (startIndex + 1)
+    +
+    " - "
+    +
+    endIndex
+    +
+    " من أصل "
+    +
+    totalRecords;
+
+  }
+
+
+  const currentPageElement =
+  document.getElementById(
+    "historyCurrentPage"
+  );
+
+
+  if(currentPageElement){
+
+    currentPageElement.innerText =
+    historyCurrentPage;
+
+  }
+
+
+  const totalPagesElement =
+  document.getElementById(
+    "historyTotalPages"
+  );
+
+
+  if(totalPagesElement){
+
+    totalPagesElement.innerText =
+    totalPages;
+
+  }
+
+
+  const prevBtn =
+  document.getElementById(
+    "historyPrevBtn"
+  );
+
+
+  const nextBtn =
+  document.getElementById(
+    "historyNextBtn"
+  );
+
+
+  if(prevBtn){
+
+    prevBtn.disabled =
+    historyCurrentPage <= 1
+    ||
+    totalRecords === 0;
+
+  }
+
+
+  if(nextBtn){
+
+    nextBtn.disabled =
+    historyCurrentPage >= totalPages
+    ||
+    totalRecords === 0;
+
+  }
+
+
   tbody.innerHTML = "";
 
 
@@ -6339,7 +6725,7 @@ function renderHistory(){
   }
 
 
-  filtered.forEach(
+  pageRecords.forEach(
   function(
     record,
     index
@@ -6380,10 +6766,6 @@ function renderHistory(){
     :
     "-";
 
-
-    /*
-    هنا نعرض سعر الصرف بالفاصلة العشرية
-    */
 
     const rateText =
     isUsd
@@ -6472,7 +6854,7 @@ function renderHistory(){
     row.innerHTML = `
 
     <td>
-      ${index + 1}
+      ${startIndex + index + 1}
     </td>
 
 
@@ -6764,6 +7146,9 @@ function filterToday(){
   today;
 
 
+  resetHistoryPagination();
+
+
   renderHistory();
 
 }
@@ -6785,6 +7170,9 @@ function filterUsd(){
   )
   .value =
   "";
+
+
+  resetHistoryPagination();
 
 
   renderHistory();
@@ -6810,6 +7198,9 @@ function filterMisc(){
   "";
 
 
+  resetHistoryPagination();
+
+
   renderHistory();
 
 }
@@ -6831,6 +7222,9 @@ function filterSuperKey(){
   )
   .value =
   "";
+
+
+  resetHistoryPagination();
 
 
   renderHistory();
@@ -6878,6 +7272,9 @@ function showAllHistory(){
   )
   .value =
   "";
+
+
+  resetHistoryPagination();
 
 
   renderHistory();
