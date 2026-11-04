@@ -2026,9 +2026,9 @@ onchange="restoreBackup(event)"
           <th>سعر الصرف</th>
           <th>المعادل بالعراقي</th>
           <th>بيد / بواسطة</th>
-          <th>بيان / رأي</th>
           <th>التاريخ</th>
           <th>الوقت</th>
+          <th>بيان / رأي</th>
           <th>الرصيد بعد الحركة</th>
           <th>حذف</th>
 
@@ -2161,9 +2161,9 @@ onchange="restoreBackup(event)"
         <th>سعر الصرف</th>
         <th>المعادل</th>
         <th>الشخص</th>
-        <th>البيان</th>
         <th>التاريخ</th>
         <th>الوقت</th>
+        <th>البيان</th>
         <th>الرصيد</th>
 
       </tr>
@@ -6904,13 +6904,6 @@ function renderHistory(){
     </td>
 
 
-    <td class="history-note">
-      ${escapeHtml(
-        record.note || "-"
-      )}
-    </td>
-
-
     <td>
       ${escapeHtml(
         record.date
@@ -6921,6 +6914,13 @@ function renderHistory(){
     <td>
       ${escapeHtml(
         record.time
+      )}
+    </td>
+
+
+    <td class="history-note">
+      ${escapeHtml(
+        record.note || "-"
       )}
     </td>
 
@@ -8191,13 +8191,6 @@ function printFilteredHistory(){
 
     <td>
       ${escapeHtml(
-        record.note || "-"
-      )}
-    </td>
-
-
-    <td>
-      ${escapeHtml(
         record.date
       )}
     </td>
@@ -8206,6 +8199,13 @@ function printFilteredHistory(){
     <td>
       ${escapeHtml(
         record.time
+      )}
+    </td>
+
+
+    <td>
+      ${escapeHtml(
+        record.note || "-"
       )}
     </td>
 
@@ -8347,9 +8347,9 @@ function exportExcel(){
       "سعر الصرف",
       "المعادل بالعراقي",
       "بيد / بواسطة",
-      "بيان / رأي",
       "التاريخ",
       "الوقت",
+      "بيان / رأي",
       "الرصيد بعد الحركة"
     ]
 
@@ -8411,11 +8411,11 @@ function exportExcel(){
 
       record.person,
 
-      record.note || "-",
-
       record.date,
 
       record.time,
+
+      record.note || "-",
 
       record.balance
 
@@ -8502,9 +8502,9 @@ function exportExcel(){
     {wch:18},
     {wch:24},
     {wch:28},
+    {wch:16},
+    {wch:16},
     {wch:40},
-    {wch:16},
-    {wch:16},
     {wch:24}
 
   ];
